@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+profiles.json
+models/face_landmarker.task
+
+# sukurta programa (.exe)
+programa/
+build_tmp/
+klaida.txt

@@ -16,7 +16,7 @@ kamera → randami veido taškai (MediaPipe) → 8 skaičiai → modelis apskai�
 1. **Kamera ir MediaPipe** randa akis, kaktą, smakrą ir veido kraštus bei nustato, kaip pasukta galva.
 2. **Fizikinis skaičiavimas.** Iš to, kaip toli viena nuo kitos akys atrodo vaizde, apskaičiuojama, kur sėdi žmogus. Tada pagal atspindžio dėsnį apskaičiuojama, kaip pasukti veidrodėlius.
 3. **DI pataisa.** Paprastas mokomas modelis (Ridge regresija) ištaiso tai, kur fizikinis skaičiavimas dar suklysta.
-4. **Vairuotojo profilis.** Jei vairuotojas pats pataiso veidrodėlius, sistema tai įsimena ir kitą kartą į tai atsižvelgia.
+4. **Vairuotojo profilis.** Jei vairuotojas pats pataiso veidrodėlius ir paspaudžia **P**, sistema tai įsimena ir kitą kartą į tai atsižvelgia (net ir po kalibravimo). Klavišas **R** šiuos pataisymus ištrina.
 5. **Saugumas.** Sistema veidrodėlių pati nejudina: tik pasiūlo, o vairuotojas patvirtina. Važiuojant reguliuoti negalima.
 
 ## Kas yra aplankuose
@@ -30,6 +30,8 @@ kamera → randami veido taškai (MediaPipe) → 8 skaičiai → modelis apskai�
 | `src/train_eval.py` | Apmoko ir palygina visus modelius |
 | `src/make_figures.py` | Nubraižo ataskaitos grafikus |
 | `src/demo_camera.py` | Demonstracinė programa su kamera |
+| `Paleisti.bat` | Paleidžia demonstracinę programą dviem spustelėjimais |
+| `Sukurti_programa.bat` | Sukuria atskirą programą `VeidrodeliuAI.exe` |
 | `data/` | Sugeneruoti duomenys |
 | `results/` | Rezultatai (skaičiai, lentelės) |
 | `figures/` | Grafikai |
@@ -63,13 +65,20 @@ docker build -t veidrodeliai . && docker run --rm -v "$PWD/results:/app/results"
 
 ## Demonstracija su kamera
 
+**Paprasčiausia (Windows):** projekto aplanke du kartus spustelėkite **`Paleisti.bat`**. Pirmą kartą jis pats įdiegs viską, ko reikia (kelios minutės), vėliau programa atsidaro iš karto.
+
+**Kaip atskira programa (.exe):** vieną kartą paleiskite **`Sukurti_programa.bat`**. Jis sukurs aplanką `programa\VeidrodeliuAI` su `VeidrodeliuAI.exe` ir darbalaukyje nuorodą „Veidrodeliu AI“. Po to programą galima atidaryti kaip bet kurią kitą.
+
+Arba per PowerShell:
+
 ```
 .venv\Scripts\python.exe src\demo_camera.py
 ```
 
 1. Atsisėskite maždaug 60 cm nuo kameros, žiūrėkite tiesiai ir paspauskite **C**.
-2. Pasislinkite į šoną arba pasilenkite. Po sekundės ekrane atsiras užrašas **„SIULOMA pakeisti padeti“**.
+2. Pasislinkite į šoną arba pasilenkite. Po sekundės ekrane atsiras užrašas **„Siūloma nauja padėtis“**.
 3. Paspauskite **ENTER**: veidrodėliai apačioje dešinėje pasisuks.
+4. Mygtukas su trimis linijomis kairėje viršuje (arba **M**) atidaro skydelį „Kaip veikia programa“ su visais skaičiavimais. Jungikliu „Paprasta“ jį galima perjungti į paprastą paaiškinimą.
 
 Kiti klavišai:
 
@@ -78,10 +87,12 @@ Kiti klavišai:
 | **V** | Imituoja važiavimą: tada reguliuoti negalima |
 | **W/S/A/D**, **I/K/J/L** | Rankiniu būdu pataiso kairįjį / dešinįjį veidrodėlį |
 | **P** | Įrašo pataisymą į profilį |
+| **R** | Ištrina visus šio profilio pataisymus (grąžina į pradinę būseną) |
 | **1 / 2 / 3** | Pasirenka vairuotojo profilį |
+| **M** | Atidaro / uždaro skydelį „Kaip veikia programa“ |
 | **Q** | Išjungia programą |
 
-Apačioje dešinėje rodomas automobilis iš viršaus: balta linija – veidrodėlio stiklas, oranžinis plotas – ką vairuotojas mato veidrodėlyje. Kad pokyčiai matytųsi, ekrane jie padidinti 5 kartus (tikri skaičiai rodomi viršuje).
+Apačioje dešinėje rodomas automobilis iš viršaus: juoda linija – veidrodėlio stiklas, mėlynas plotas – ką vairuotojas mato veidrodėlyje. Kad pokyčiai matytųsi, ekrane jie padidinti 5 kartus (tikri skaičiai rodomi viršuje).
 
 Pirmą kartą programa atsisiunčia nedidelį MediaPipe modelį (~4 MB). Jei MediaPipe neįsidiegia, programa veikia su OpenCV, tik nemato galvos pasukimo.
 
